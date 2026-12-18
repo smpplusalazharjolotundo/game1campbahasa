@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bilingual Tug-of-War — Tarik Tambang Kosakata IFP</title>
+  <!-- Google Fonts: Nunito untuk UI yang ramah anak & Amiri agar harakat Arab terbaca sangat jelas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue-main: #0284c7;
+      --blue-dark: #0369a1;
+      --blue-bg: #e0f2fe;
+      --red-main: #e11d48;
+      --red-dark: #be123c;
+      --red-bg: #ffe4e6;
+      --arena-bg: #fefce8;
+      --text-dark: #1e293b;
+      --gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: var(--arena-bg);
+      color: var(--text-dark);
+      touch-action: manipulation;
+    }
+
+    /* ================= OVERLAY & SETUP MODAL ================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 28px;
+      max-width: 840px;
+      width: 100%;
+      max-height: 94vh;
+      overflow-y: auto;
+      padding: 20px 26px 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      border: 4px solid #e2e8f0;
+      text-align: center;
+    }
+
+    /* ================= BRANDING LOGO STYLING ================= */
+    .logo-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .logo-slot:hover {
+      transform: scale(1.03);
+    }
+
+    .logo-slot.setup-logo {
+      width: clamp(230px, 34vw, 310px);
+      margin: -4px auto 4px;
+    }
+
+    .logo-slot.hud-logo {
+      width: clamp(135px, 16vw, 185px);
+      flex-shrink: 0;
+    }
+
+    .logo-slot.winner-logo {
+      width: clamp(200px, 28vw, 260px);
+      margin: 0 auto 6px;
+    }
+
+    .logo-slot svg,
+    .logo-slot img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.22));
+    }
+
+    .modal-title {
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .modal-subtitle {
+      font-size: 0.96rem;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .setup-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 11px 14px;
+    }
+
+    .setup-box label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #334155;
+      margin-bottom: 7px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      flex: 1 1 auto;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .pill-btn.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+    }
+
+    .setup-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .start-btn {
+      flex: 1 1 280px;
+      padding: 15px 24px;
+      border-radius: 20px;
+      border: none;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #166534;
+      transition: transform 0.1s;
+    }
+
+    .start-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #166534;
+    }
+
+    .logo-upload-btn {
+      padding: 15px 18px;
+      border-radius: 18px;
+      border: 2px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .logo-upload-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* ================= MAIN GAME LAYOUT ================= */
+    .game-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      touch-action: none;
+    }
+
+    /* Top Control & Prompt Bar */
+    .top-arena {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 4px solid #e2e8f0;
+      padding: 8px 18px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .hud-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .hud-left-cluster {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-right-cluster {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .team-badge {
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(0.88rem, 1.4vw, 1.12rem);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .team-badge.left { background: var(--blue-main); box-shadow: 0 3px 0 var(--blue-dark); }
+    .team-badge.right { background: var(--red-main); box-shadow: 0 3px 0 var(--red-dark); }
+
+    .utility-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .util-btn {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .util-btn:active {
+      background: #e2e8f0;
+    }
+
+    /* Prompt Card */
+    .prompt-card {
+      background: linear-gradient(180deg, #fef9c3 0%, #fef08a 100%);
+      border: 4px solid #eab308;
+      border-radius: 20px;
+      padding: 6px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      box-shadow: 0 4px 0 #ca8a04;
+      min-width: 230px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 5;
+    }
+
+    .prompt-card.pop {
+      transform: scale(1.06);
+    }
+
+    .prompt-emoji {
+      font-size: clamp(2.3rem, 4.2vw, 3.3rem);
+      line-height: 1;
+    }
+
+    .prompt-text-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .prompt-lang-tag {
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: #1d4ed8;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+
+    .prompt-word {
+      font-size: clamp(1.45rem, 2.7vw, 2.25rem);
+      font-weight: 900;
+      color: #422006;
+      line-height: 1.1;
+    }
+
+    /* ================= INTERACTIVE TUG-OF-WAR CHARACTER STAGE ================= */
+    .tug-stage {
+      width: 100%;
+      max-width: 1040px;
+      height: clamp(106px, 15.5vh, 142px);
+      margin-top: 8px;
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid #cbd5e1;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 64%, #86efac 64%, #4ade80 100%);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .tug-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Pergerakan seluruh formasi (tali + kedua tim) sesuai skor tarikan */
+    #tugFormation {
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform;
+    }
+
+    /* Animasi ayunan tarik-menarik ritmis (Idle Heave-Ho) */
+    @keyframes teamIdlePullLeft {
+      0%, 100% { transform: translateX(0px) rotate(0deg); }
+      50% { transform: translateX(-6px) rotate(-2.2deg); }
+    }
+
+    @keyframes teamIdlePullRight {
+      0%, 100% { transform: translateX(0px) rotate(0deg); }
+      50% { transform: translateX(6px) rotate(2.2deg); }
+    }
+
+    @keyframes dustPuff {
+      0% { opacity: 0.9; transform: scale(0.5) translateY(0); }
+      100% { opacity: 0; transform: scale(1.6) translateY(-12px); }
+    }
+
+    @keyframes shiverFreeze {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    @keyframes celebrateJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-16px) scale(1.05); }
+    }
+
+    #leftTeamGroup {
+      transform-origin: 360px 108px;
+      animation: teamIdlePullLeft 1.15s ease-in-out infinite;
+    }
+
+    #rightTeamGroup {
+      transform-origin: 640px 108px;
+      animation: teamIdlePullRight 1.15s ease-in-out infinite;
+      animation-delay: 0.55s;
+    }
+
+    /* State saat Tim Biru menarik kuat */
+    .tug-stage.pulling-left #leftTeamGroup {
+      animation: none;
+      transform: translateX(-18px) rotate(-7deg);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tug-stage.pulling-left #rightTeamGroup {
+      animation: none;
+      transform: translateX(-14px) rotate(-6deg);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* State saat Tim Merah menarik kuat */
+    .tug-stage.pulling-right #rightTeamGroup {
+      animation: none;
+      transform: translateX(18px) rotate(7deg);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tug-stage.pulling-right #leftTeamGroup {
+      animation: none;
+      transform: translateX(14px) rotate(6deg);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* State saat tim membeku (Freeze) */
+    .tug-stage.frozen-left #leftTeamGroup {
+      animation: shiverFreeze 0.14s linear infinite;
+      filter: hue-rotate(15deg) brightness(1.08) drop-shadow(0 0 6px #38bdf8);
+    }
+    .tug-stage.frozen-right #rightTeamGroup {
+      animation: shiverFreeze 0.14s linear infinite;
+      filter: hue-rotate(180deg) brightness(1.1) drop-shadow(0 0 6px #38bdf8);
+    }
+
+    /* State saat selebrasi menang */
+    .tug-stage.win-left #leftTeamGroup {
+      animation: celebrateJump 0.55s ease-in-out infinite;
+    }
+    .tug-stage.win-left #rightTeamGroup {
+      animation: none;
+      transform: translateY(10px) rotate(-10deg);
+      opacity: 0.78;
+    }
+    .tug-stage.win-right #rightTeamGroup {
+      animation: celebrateJump 0.55s ease-in-out infinite;
+    }
+    .tug-stage.win-right #leftTeamGroup {
+      animation: none;
+      transform: translateY(10px) rotate(10deg);
+      opacity: 0.78;
+    }
+
+    .dust-cloud {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .tug-stage.pulling-left #leftDust,
+    .tug-stage.pulling-right #rightDust {
+      animation: dustPuff 0.45s ease-out forwards;
+    }
+
+    /* ================= SPLIT SCREEN ARENA ================= */
+    .split-arena {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .team-panel {
+      position: relative;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      touch-action: none;
+    }
+
+    .team-panel.left {
+      background: var(--blue-bg);
+      border-right: 3px solid #bae6fd;
+    }
+
+    .team-panel.right {
+      background: var(--red-bg);
+      border-left: 3px solid #fecdd3;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px;
+      width: 100%;
+      height: 100%;
+      max-height: 440px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 90px;
+      border-radius: 22px;
+      border: 4px solid transparent;
+      background: #ffffff;
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(1.3rem, 2.2vw, 2.05rem);
+      font-weight: 900;
+      color: var(--text-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+      touch-action: none;
+    }
+
+    .team-panel.left .opt-btn {
+      border-color: #7dd3fc;
+      box-shadow: 0 7px 0 #0284c7;
+    }
+
+    .team-panel.left .opt-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #0284c7;
+      background: #f0f9ff;
+    }
+
+    .team-panel.right .opt-btn {
+      border-color: #fda4af;
+      box-shadow: 0 7px 0 #e11d48;
+    }
+
+    .team-panel.right .opt-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #e11d48;
+      background: #fff1f2;
+    }
+
+    /* Arabic Typography Styling for Clear Harakat */
+    .opt-btn.arabic-text {
+      font-family: 'Amiri', 'Noto Sans Arabic', serif;
+      font-size: clamp(1.85rem, 3.2vw, 2.8rem);
+      line-height: 1.4;
+      padding-bottom: 16px;
+    }
+
+    .opt-btn.flash-correct {
+      background: #22c55e !important;
+      border-color: #15803d !important;
+      color: #ffffff !important;
+      box-shadow: 0 7px 0 #166534 !important;
+    }
+
+    .opt-btn.flash-wrong {
+      background: #ef4444 !important;
+      border-color: #b91c1c !important;
+      color: #ffffff !important;
+    }
+
+    /* Freeze Overlay when Wrong Answer */
+    .freeze-overlay {
+      position: absolute;
+      inset: 12px;
+      border-radius: 24px;
+      background: rgba(186, 230, 253, 0.9);
+      border: 4px solid #38bdf8;
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      color: #0369a1;
+      text-align: center;
+      padding: 16px;
+      animation: shake 0.35s ease;
+    }
+
+    .freeze-overlay.active {
+      display: flex;
+    }
+
+    .freeze-icon {
+      font-size: 3.5rem;
+      margin-bottom: 6px;
+    }
+
+    .freeze-title {
+      font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+      font-weight: 900;
+    }
+
+    .freeze-timer {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 6px;
+      background: #ffffff;
+      padding: 4px 16px;
+      border-radius: 999px;
+      border: 2px solid #7dd3fc;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+
+    /* Winner Screen */
+    .winner-trophy {
+      font-size: 4.5rem;
+      margin-bottom: 8px;
+    }
+
+    .winner-banner {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .winner-banner.left-win { color: var(--blue-main); }
+    .winner-banner.right-win { color: var(--red-main); }
+
+    @media (max-width: 768px) {
+      .options-grid {
+        gap: 10px;
+      }
+      .team-panel {
+        padding: 10px;
+      }
+      .prompt-card {
+        padding: 6px 18px;
+      }
+      .logo-slot.hud-logo {
+        width: 115px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. LAYAR PENGATURAN AWAL (SETUP MODAL) ================= -->
+  <div id="setupOverlay" class="overlay">
+    <div class="modal-card">
+      <!-- Slot Logo Resmi Bilingual Camp #3 -->
+      <div class="logo-slot setup-logo" data-logo-slot></div>
+
+      <div class="modal-title">🪢 Tarik Tambang Kosakata Multi-Touch</div>
+      <div class="modal-subtitle">Arena Kompetisi Bahasa Inggris & Arab • Kelas 2–5 SD</div>
+
+      <div class="setup-grid">
+        <div class="setup-box">
+          <label>1. Tingkat Kesulitan Soal</label>
+          <div class="pill-group" id="modeGroup">
+            <button type="button" class="pill-btn active" data-val="easy">Kelas 2–3 (Gambar + Teks)</button>
+            <button type="button" class="pill-btn" data-val="hard">Kelas 4–5 (Gambar Saja)</button>
+          </div>
+        </div>
+
+        <div class="setup-box">
+          <label>2. Bahasa Target</label>
+          <div class="pill-group" id="langGroup">
+            <button type="button" class="pill-btn active" data-val="mixed">Campuran (EN & AR)</button>
+            <button type="button" class="pill-btn" data-val="en">Inggris (EN)</button>
+            <button type="button" class="pill-btn" data-val="ar">Arab (AR)</button>
+          </div>
+        </div>
+
+        <div class="setup-box">
+          <label>3. Kategori Kosakata</label>
+          <div class="pill-group" id="catGroup">
+            <button type="button" class="pill-btn active" data-val="all">Semua (166 Kata)</button>
+            <button type="button" class="pill-btn" data-val="sekolah">🏫 Sekolah</button>
+            <button type="button" class="pill-btn" data-val="hewan">🦁 Hewan</button>
+            <button type="button" class="pill-btn" data-val="makanan">🍎 Makanan</button>
+            <button type="button" class="pill-btn" data-val="tubuh">👨‍👩‍👧 Tubuh & Keluarga</button>
+            <button type="button" class="pill-btn" data-val="alam">☀️ Alam</button>
+            <button type="button" class="pill-btn" data-val="rumah">🏠 Rumah & Benda</button>
+            <button type="button" class="pill-btn" data-val="warna">🎨 Warna & Sifat</button>
+            <button type="button" class="pill-btn" data-val="aktivitas">🏃 Aktivitas</button>
+          </div>
+        </div>
+
+        <div class="setup-box">
+          <label>4. Panjang Tali (Skor Menang)</label>
+          <div class="pill-group" id="winGroup">
+            <button type="button" class="pill-btn" data-val="5">Cepat (5 Tarikan)</button>
+            <button type="button" class="pill-btn active" data-val="7">Normal (7 Tarikan)</button>
+            <button type="button" class="pill-btn" data-val="10">Final (10 Tarikan)</button>
+            <button type="button" class="pill-btn" data-val="15">Maraton (15 Tarikan)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button type="button" id="startGameBtn" class="start-btn">MULAI PERTANDINGAN! 🚀</button>
+        <a href="index.html" class="logo-upload-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;" title="Kembali ke Menu Utama Dashboard">🏠 Dashboard</a>
+        <label for="logoFileInput" class="logo-upload-btn" title="Unggah file gambar logo PNG/JPG jika ingin mengganti">🖼️ Ganti Logo</label>
+        <input type="file" id="logoFileInput" accept="image/*" style="display:none;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. LAYAR PEMENANG (WINNER OVERLAY) ================= -->
+  <div id="winnerOverlay" class="overlay hidden">
+    <div class="modal-card">
+      <div class="logo-slot winner-logo" data-logo-slot></div>
+      <div class="winner-trophy">🏆</div>
+      <div id="winnerTitle" class="winner-banner">TIM BIRU MENANG!</div>
+      <p id="winnerDesc" class="modal-subtitle">Hebat sekali! Tarikan kosakata yang luar biasa cepat.</p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button type="button" id="playAgainBtn" class="start-btn" style="max-width: 260px;">Main Lagi 🔄</button>
+        <button type="button" id="backSetupBtn" class="util-btn" style="padding: 15px 22px; font-size: 1.05rem; border-radius: 18px;">⚙️ Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. ARENA UTAMA PERMAINAN ================= -->
+  <div class="game-wrapper">
+    <div class="top-arena">
+      <div class="hud-bar">
+        <div class="hud-left-cluster">
+          <div class="team-badge left">🔵 TIM BIRU <span id="leftScoreBadge">0</span></div>
+          <div class="utility-btns">
+            <button type="button" id="soundToggleBtn" class="util-btn">🔊 Suara: ON</button>
+          </div>
+        </div>
+
+        <!-- Logo Tengah Atas Arena -->
+        <div class="logo-slot hud-logo" data-logo-slot></div>
+
+        <div class="hud-right-cluster">
+          <div class="utility-btns">
+            <button type="button" id="fullscreenBtn" class="util-btn">⛶ Layar Penuh</button>
+            <button type="button" id="openSetupBtn" class="util-btn">⚙️ Menu</button>
+            <a href="index.html" class="util-btn" style="text-decoration:none; display:inline-flex; align-items:center;" title="Kembali ke Dashboard Utama">🏠</a>
+          </div>
+          <div class="team-badge right"><span id="rightScoreBadge">0</span> TIM MERAH 🔴</div>
+        </div>
+      </div>
+
+      <div id="promptCard" class="prompt-card">
+        <div id="promptEmoji" class="prompt-emoji">📖</div>
+        <div class="prompt-text-wrap">
+          <span id="promptLangTag" class="prompt-lang-tag">🇬🇧 BAHASA INGGRIS</span>
+          <div id="promptWord" class="prompt-word">Buku</div>
+        </div>
+      </div>
+
+      <!-- PANGGUNG ANIMASI TARIK TAMBANG 3 VS 3 ANAK SD -->
+      <div id="tugStage" class="tug-stage">
+        <svg viewBox="0 0 1000 130" preserveAspectRatio="xMidYMid slice" aria-label="Animasi Pertandingan Tarik Tambang">
+          <defs>
+            <!-- Pola pilinan tali tambang -->
+            <pattern id="ropePattern" width="18" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+              <rect width="18" height="10" fill="#d97706" />
+              <rect width="9" height="10" fill="#92400e" />
+            </pattern>
+            <!-- Gradasi rumput arena -->
+            <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="100%" stop-color="#16a34a" />
+            </linearGradient>
+          </defs>
+
+          <!-- Awan & Dekorasi Latar -->
+          <g fill="#ffffff" opacity="0.75">
+            <circle cx="130" cy="24" r="14" /><circle cx="148" cy="22" r="18" /><circle cx="166" cy="25" r="13" />
+            <circle cx="830" cy="22" r="13" /><circle cx="848" cy="19" r="17" /><circle cx="866" cy="23" r="12" />
+          </g>
+
+          <!-- Zona Tanah & Rumput -->
+          <rect x="0" y="96" width="1000" height="34" fill="url(#grassGrad)" />
+          <line x1="0" y1="96" x2="1000" y2="96" stroke="#15803d" stroke-width="3" />
+
+          <!-- Garis Batas Menang Kiri (Biru) & Kanan (Merah) -->
+          <rect x="0" y="96" width="190" height="34" fill="#0284c7" opacity="0.35" />
+          <line x1="190" y1="84" x2="190" y2="130" stroke="#0284c7" stroke-width="4" stroke-dasharray="6 4" />
+          <text x="95" y="118" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="900">ZONA MENANG BIRU</text>
+
+          <rect x="810" y="96" width="190" height="34" fill="#e11d48" opacity="0.35" />
+          <line x1="810" y1="84" x2="810" y2="130" stroke="#e11d48" stroke-width="4" stroke-dasharray="6 4" />
+          <text x="905" y="118" text-anchor="middle" fill="#881337" font-size="12" font-weight="900">ZONA MENANG MERAH</text>
+
+          <!-- Garis Tengah Arena (Center Line) -->
+          <line x1="500" y1="78" x2="500" y2="130" stroke="#ffffff" stroke-width="4" stroke-dasharray="6 5" />
+          <circle cx="500" cy="112" r="5" fill="#facc15" stroke="#854d0e" stroke-width="2" />
+
+          <!-- ================= FORMASI BERGERAK: TALI + TIM BIRU + TIM MERAH ================= -->
+          <g id="tugFormation">
+            <!-- Tali Tambang Utama -->
+            <line x1="150" y1="75" x2="850" y2="75" stroke="#451a03" stroke-width="11" stroke-linecap="round" />
+            <line x1="150" y1="75" x2="850" y2="75" stroke="url(#ropePattern)" stroke-width="7" stroke-linecap="round" />
+
+            <!-- Bendera Pita Tengah pada Tali -->
+            <g transform="translate(500, 75)">
+              <rect x="-5" y="-7" width="10" height="14" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" />
+              <polygon points="0,6 -12,28 0,23 12,28" fill="#facc15" stroke="#a16207" stroke-width="2" />
+            </g>
+
+            <!-- Kepulan Debu Kaki saat Menarik -->
+            <g id="leftDust" class="dust-cloud" fill="#ffffff">
+              <circle cx="235" cy="106" r="10" />
+              <circle cx="305" cy="108" r="12" />
+              <circle cx="375" cy="106" r="10" />
+            </g>
+            <g id="rightDust" class="dust-cloud" fill="#ffffff">
+              <circle cx="625" cy="106" r="10" />
+              <circle cx="695" cy="108" r="12" />
+              <circle cx="765" cy="106" r="10" />
+            </g>
+
+            <!-- ================= TIM KIRI (3 ANAK SD SERAGAM BIRU) ================= -->
+            <g id="leftTeamGroup">
+              <!-- Pemain Biru 1 (Paling Kiri / Jangkar) -->
+              <g transform="translate(220, 62) rotate(-14)">
+                <!-- Kaki & Sepatu -->
+                <path d="M-4,22 L-16,44 M6,22 L16,42" stroke="#1e3a8a" stroke-width="7" stroke-linecap="round" />
+                <ellipse cx="-18" cy="45" rx="8" ry="4.5" fill="#0f172a" />
+                <ellipse cx="18" cy="43" rx="8" ry="4.5" fill="#0f172a" />
+                <!-- Badan Kaos Biru -->
+                <rect x="-12" y="-2" width="24" height="27" rx="9" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.5" />
+                <!-- Kepala & Rambut -->
+                <circle cx="0" cy="-16" r="14" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+                <path d="M-14,-18 C-14,-33 14,-33 14,-18 C8,-23 -8,-23 -14,-18 Z" fill="#1e293b" />
+                <!-- Ekspresi Bersemangat -->
+                <circle cx="5" cy="-16" r="2" fill="#0f172a" />
+                <path d="M2,-21 L9,-19" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
+                <circle cx="7" cy="-12" r="2.5" fill="#fb7185" opacity="0.7" />
+                <path d="M2,-9 Q6,-6 10,-10" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />
+                <!-- Tangan Memegang Tali -->
+                <path d="M-4,6 L22,12" stroke="#0284c7" stroke-width="7" stroke-linecap="round" />
+                <circle cx="23" cy="12" r="5" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+              </g>
+
+              <!-- Pemain Biru 2 (Tengah - Berjilbab Putih/Biru) -->
+              <g transform="translate(292, 62) rotate(-12)">
+                <path d="M-4,22 L-15,44 M6,22 L15,42" stroke="#1e3a8a" stroke-width="7" stroke-linecap="round" />
+                <ellipse cx="-17" cy="45" rx="8" ry="4.5" fill="#0f172a" />
+                <ellipse cx="17" cy="43" rx="8" ry="4.5" fill="#0f172a" />
+                <rect x="-12" y="-2" width="24" height="27" rx="9" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2.5" />
+                <!-- Hijab -->
+                <path d="M-16,-15 C-16,-34 16,-34 16,-15 L14,4 L-14,4 Z" fill="#f8fafc" stroke="#0284c7" stroke-width="2.5" />
+                <circle cx="2" cy="-15" r="11.5" fill="#fed7aa" />
+                <circle cx="6" cy="-15" r="2" fill="#0f172a" />
+                <path d="M3,-20 L10,-18" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
+                <circle cx="8" cy="-11" r="2.5" fill="#fb7185" opacity="0.7" />
+                <path d="M3,-8 Q7,-5 10,-9" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />
+                <path d="M-2,6 L22,12" stroke="#0ea5e9" stroke-width="7" stroke-linecap="round" />
+                <circle cx="23" cy="12" r="5" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+              </g>
+
+              <!-- Pemain Biru 3 (Depan - Berpeci) -->
+              <g transform="translate(364, 62) rotate(-15)">
+                <path d="M-4,22 L-16,44 M6,22 L16,42" stroke="#1e3a8a" stroke-width="7" stroke-linecap="round" />
+                <ellipse cx="-18" cy="45" rx="8" ry="4.5" fill="#0f172a" />
+                <ellipse cx="18" cy="43" rx="8" ry="4.5" fill="#0f172a" />
+                <rect x="-12" y="-2" width="24" height="27" rx="9" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.5" />
+                <circle cx="0" cy="-16" r="14" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+                <!-- Peci Hitam -->
+                <rect x="-12" y="-32" width="24" height="10" rx="3" fill="#0f172a" />
+                <circle cx="5" cy="-16" r="2" fill="#0f172a" />
+                <path d="M2,-21 L9,-19" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
+                <circle cx="7" cy="-12" r="2.5" fill="#fb7185" opacity="0.7" />
+                <ellipse cx="6" cy="-8" rx="3.5" ry="2.5" fill="#991b1b" />
+                <path d="M-4,6 L22,12" stroke="#0284c7" stroke-width="7" stroke-linecap="round" />
+                <circle cx="23" cy="12" r="5" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+              </g>
+            </g>
+
+            <!-- ================= TIM KANAN (3 ANAK SD SERAGAM MERAH) ================= -->
+            <g id="rightTeamGroup">
+              <!-- Pemain Merah 1 (Depan - Berpeci) -->
+              <g transform="translate(636, 62) rotate(15)">
+                <path d="M4,22 L16,44 M-6,22 L-16,42" stroke="#881337" stroke-width="7" stroke-linecap="round" />
+                <ellipse cx="18" cy="45" rx="8" ry="4.5" fill="#0f172a" />
+                <ellipse cx="-18" cy="43" rx="8" ry="4.5" fill="#0f172a" />
+                <rect x="-12" y="-2" width="24" height="27" rx="9" fill="#e11d48" stroke="#881337" stroke-width="2.5" />
+                <circle cx="0" cy="-16" r="14" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+                <rect x="-12" y="-32" width="24" height="10" rx="3" fill="#0f172a" />
+                <circle cx="-5" cy="-16" r="2" fill="#0f172a" />
+                <path d="M-2,-21 L-9,-19" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
+                <circle cx="-7" cy="-12" r="2.5" fill="#fb7185" opacity="0.7" />
+                <ellipse cx="-6" cy="-8" rx="3.5" ry="2.5" fill="#991b1b" />
+                <path d="M4,6 L-22,12" stroke="#e11d48" stroke-width="7" stroke-linecap="round" />
+                <circle cx="-23" cy="12" r="5" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+              </g>
+
+              <!-- Pemain Merah 2 (Tengah - Berjilbab) -->
+              <g transform="translate(708, 62) rotate(12)">
+                <path d="M4,22 L15,44 M-6,22 L-15,42" stroke="#881337" stroke-width="7" stroke-linecap="round" />
+                <ellipse cx="17" cy="45" rx="8" ry="4.5" fill="#0f172a" />
+                <ellipse cx="-17" cy="43" rx="8" ry="4.5" fill="#0f172a" />
+                <rect x="-12" y="-2" width="24" height="27" rx="9" fill="#f43f5e" stroke="#881337" stroke-width="2.5" />
+                <path d="M-16,-15 C-16,-34 16,-34 16,-15 L14,4 L-14,4 Z" fill="#fff1f2" stroke="#e11d48" stroke-width="2.5" />
+                <circle cx="-2" cy="-15" r="11.5" fill="#fed7aa" />
+                <circle cx="-6" cy="-15" r="2" fill="#0f172a" />
+                <path d="M-3,-20 L-10,-18" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
+                <circle cx="-8" cy="-11" r="2.5" fill="#fb7185" opacity="0.7" />
+                <path d="M-3,-8 Q-7,-5 -10,-9" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />
+                <path d="M2,6 L-22,12" stroke="#f43f5e" stroke-width="7" stroke-linecap="round" />
+                <circle cx="-23" cy="12" r="5" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+              </g>
+
+              <!-- Pemain Merah 3 (Paling Kanan / Jangkar) -->
+              <g transform="translate(780, 62) rotate(14)">
+                <path d="M4,22 L16,44 M-6,22 L-16,42" stroke="#881337" stroke-width="7" stroke-linecap="round" />
+                <ellipse cx="18" cy="45" rx="8" ry="4.5" fill="#0f172a" />
+                <ellipse cx="-18" cy="43" rx="8" ry="4.5" fill="#0f172a" />
+                <rect x="-12" y="-2" width="24" height="27" rx="9" fill="#e11d48" stroke="#881337" stroke-width="2.5" />
+                <circle cx="0" cy="-16" r="14" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+                <path d="M-14,-18 C-14,-33 14,-33 14,-18 C8,-23 -8,-23 -14,-18 Z" fill="#1e293b" />
+                <circle cx="-5" cy="-16" r="2" fill="#0f172a" />
+                <path d="M-2,-21 L-9,-19" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
+                <circle cx="-7" cy="-12" r="2.5" fill="#fb7185" opacity="0.7" />
+                <path d="M-2,-9 Q-6,-6 -10,-10" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />
+                <path d="M4,6 L-22,12" stroke="#e11d48" stroke-width="7" stroke-linecap="round" />
+                <circle cx="-23" cy="12" r="5" fill="#fed7aa" stroke="#7c2d12" stroke-width="2" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="split-arena">
+      <!-- PANEL TIM KIRI (BIRU) -->
+      <div class="team-panel left" id="leftPanel">
+        <div id="leftFreeze" class="freeze-overlay">
+          <div class="freeze-icon">❄️</div>
+          <div class="freeze-title">SALAH! BEKU 2 DETIK</div>
+          <div id="leftFreezeTime" class="freeze-timer">2.0 detik</div>
+        </div>
+        <div class="options-grid" id="leftOptions"></div>
+      </div>
+
+      <!-- PANEL TIM KANAN (MERAH) -->
+      <div class="team-panel right" id="rightPanel">
+        <div id="rightFreeze" class="freeze-overlay">
+          <div class="freeze-icon">❄️</div>
+          <div class="freeze-title">SALAH! BEKU 2 DETIK</div>
+          <div id="rightFreezeTime" class="freeze-timer">2.0 detik</div>
+        </div>
+        <div class="options-grid" id="rightOptions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 0. KOMPONEN LOGO VEKTOR 3D RESMI "BILINGUAL CAMP #3" =================
+    const OFFICIAL_LOGO_SVG = `
+      <svg viewBox="0 0 540 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Bilingual Camp #3 2D1N SMP Plus Al Azhar Jolotundo">
+        <defs>
+          <linearGradient id="goldCampGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde047" />
+            <stop offset="55%" stop-color="#facc15" />
+            <stop offset="100%" stop-color="#f59e0b" />
+          </linearGradient>
+          <linearGradient id="woodBannerGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde68a" />
+            <stop offset="50%" stop-color="#fcd34d" />
+            <stop offset="100%" stop-color="#f59e0b" />
+          </linearGradient>
+          <linearGradient id="blueRibbonGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0284c7" />
+            <stop offset="100%" stop-color="#0369a1" />
+          </linearGradient>
+          <filter id="stickerShadow" x="-10%" y="-10%" width="120%" height="125%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.28"/>
+          </filter>
+        </defs>
+
+        <g filter="url(#stickerShadow)">
+          <!-- Lapisan Die-Cut Sticker Putih Luar -->
+          <g stroke="#ffffff" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+            <circle cx="262" cy="64" r="42" />
+            <path d="M210,72 C195,55 215,38 242,36" fill="none" stroke-width="22" />
+            <polygon points="418,86 432,48 450,54 430,90" />
+            <polygon points="442,96 474,66 488,80 450,106" />
+            <path d="M62,175 L108,162 L148,175 L148,215 L108,204 L62,215 Z" />
+            <rect x="92" y="92" width="335" height="68" rx="28" />
+            <rect x="115" y="148" width="348" height="74" rx="30" />
+            <rect x="135" y="210" width="268" height="44" rx="20" />
+            <path d="M98,256 Q270,278 442,256 L432,292 Q270,312 108,292 Z" />
+          </g>
+
+          <!-- Lapisan Outline Biru Tua Dalam -->
+          <g stroke="#035397" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="#035397">
+            <circle cx="262" cy="64" r="42" />
+            <rect x="96" y="95" width="328" height="64" rx="24" />
+            <rect x="118" y="150" width="342" height="70" rx="26" />
+            <path d="M102,258 Q270,279 438,258 L429,290 Q270,309 111,290 Z" />
+          </g>
+
+          <!-- Cincin Orbit Kuning di Belakang Globe -->
+          <path d="M215,76 C192,62 206,36 244,34" fill="none" stroke="#facc15" stroke-width="11" stroke-linecap="round" />
+
+          <!-- Bola Dunia (Globe) Biru-Hijau -->
+          <circle cx="262" cy="64" r="39" fill="#0ea5e9" stroke="#035397" stroke-width="5" />
+          <path d="M242,42 C252,38 264,45 260,55 C256,64 244,62 238,54 Z" fill="#84cc16" />
+          <path d="M270,44 C284,42 294,54 288,68 C282,78 268,76 266,64 Z" fill="#84cc16" />
+          <path d="M246,72 C258,70 266,82 258,92 C248,96 238,86 246,72 Z" fill="#84cc16" />
+          <path d="M236,46 A30,30 0 0,1 268,36" fill="none" stroke="#bae6fd" stroke-width="4" stroke-linecap="round" opacity="0.8" />
+
+          <!-- Percikan Sinar Kuning Kanan Atas -->
+          <polygon points="418,86 432,48 450,54 430,90" fill="#facc15" stroke="#d97706" stroke-width="3" stroke-linejoin="round" />
+          <polygon points="442,96 474,66 488,80 450,106" fill="#facc15" stroke="#d97706" stroke-width="3" stroke-linejoin="round" />
+
+          <!-- Buku Terbuka Kiri Tengah + Percikan Kuning -->
+          <g transform="translate(56, 152)">
+            <polygon points="24,14 14,-6 24,-10 31,12" fill="#facc15" stroke="#d97706" stroke-width="2" />
+            <polygon points="38,10 38,-12 48,-10 44,11" fill="#facc15" stroke="#d97706" stroke-width="2" />
+            <path d="M6,26 L50,14 L92,26 L92,64 L50,54 L6,64 Z" fill="#0284c7" stroke="#035397" stroke-width="4" stroke-linejoin="round" />
+            <path d="M11,22 L50,11 L87,22 L87,58 L50,48 L11,58 Z" fill="#ffffff" stroke="#035397" stroke-width="3" stroke-linejoin="round" />
+            <line x1="50" y1="11" x2="50" y2="54" stroke="#035397" stroke-width="3" />
+            <line x1="20" y1="26" x2="42" y2="21" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" />
+            <line x1="20" y1="35" x2="42" y2="30" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" />
+            <line x1="58" y1="21" x2="78" y2="26" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" />
+            <line x1="58" y1="30" x2="78" y2="35" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" />
+          </g>
+
+          <!-- Teks Utama Baris 1: "BILINGUAL" -->
+          <g font-family="'Nunito', 'Arial Black', sans-serif" font-weight="900" font-size="56" text-anchor="middle">
+            <text x="260" y="146" fill="#035397" stroke="#035397" stroke-width="14" stroke-linejoin="round">BILINGUAL</text>
+            <text x="260" y="141" fill="#ffffff" stroke="#035397" stroke-width="5" stroke-linejoin="round">BILINGUAL</text>
+          </g>
+
+          <!-- Teks Utama Baris 2: "CAMP #3" -->
+          <g font-family="'Nunito', 'Arial Black', sans-serif" font-weight="900" font-size="68" text-anchor="middle">
+            <!-- CAMP Kuning-Emas 3D -->
+            <text x="234" y="206" fill="#92400e" stroke="#035397" stroke-width="15" stroke-linejoin="round">CAMP</text>
+            <text x="234" y="200" fill="url(#goldCampGrad)" stroke="#035397" stroke-width="5" stroke-linejoin="round">CAMP</text>
+            <!-- #3 Putih 3D -->
+            <text x="404" y="206" fill="#035397" stroke="#035397" stroke-width="15" stroke-linejoin="round">#3</text>
+            <text x="404" y="200" fill="#ffffff" stroke="#035397" stroke-width="5" stroke-linejoin="round">#3</text>
+          </g>
+
+          <!-- Pita Kayu "— 2D1N —" -->
+          <g transform="translate(142, 212)">
+            <rect x="0" y="0" width="256" height="40" rx="18" fill="url(#woodBannerGrad)" stroke="#b45309" stroke-width="4" />
+            <line x1="26" y1="20" x2="64" y2="20" stroke="#035397" stroke-width="5" stroke-linecap="round" />
+            <line x1="192" y1="20" x2="230" y2="20" stroke="#035397" stroke-width="5" stroke-linecap="round" />
+            <text x="128" y="30" text-anchor="middle" font-family="'Nunito', 'Arial Black', sans-serif" font-weight="900" font-size="30" fill="#035397">2D1N</text>
+          </g>
+
+          <!-- Pita Melengkung Bawah: "SMP Plus Al Azhar Jolotundo" -->
+          <path d="M104,258 Q270,278 436,258 L428,288 Q270,307 112,288 Z" fill="url(#blueRibbonGrad)" stroke="#035397" stroke-width="4" stroke-linejoin="round" />
+          <text x="270" y="284" text-anchor="middle" font-family="'Nunito', sans-serif" font-weight="900" font-size="20.5" fill="#ffffff" letter-spacing="0.3">SMP Plus Al Azhar Jolotundo</text>
+        </g>
+      </svg>
+    `;
+
+    function renderBrandLogos(customImageSrc = null) {
+      document.querySelectorAll('[data-logo-slot]').forEach(slot => {
+        if (customImageSrc) {
+          slot.innerHTML = `<img src="${customImageSrc}" alt="Logo Bilingual Camp #3" />`;
+        } else {
+          slot.innerHTML = OFFICIAL_LOGO_SVG;
+        }
+      });
+    }
+
+    // Inisialisasi logo saat halaman dimuat (otomatis cek apakah ada logo.png lokal atau pakai SVG vektor)
+    renderBrandLogos();
+    (function checkLocalLogoFile() {
+      const probe = new Image();
+      probe.onload = () => renderBrandLogos('logo.png');
+      probe.src = 'logo.png';
+    })();
+
+    // Fitur guru mengganti logo langsung lewat tombol "Ganti Logo"
+    document.getElementById('logoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (ev.target && ev.target.result) {
+          renderBrandLogos(ev.target.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ================= 1. DATABASE 166 KOSAKATA HARIAN SD (KELAS 2–5 SD) =================
+    const VOCABULARY = [
+      // 1. Sekolah & Alat Tulis (20 kata)
+      { cat: 'sekolah', emoji: '📖', id: 'Buku', en: 'Book', ar: 'كِتَابٌ' },
+      { cat: 'sekolah', emoji: '🖊️', id: 'Pena', en: 'Pen', ar: 'قَلَمٌ' },
+      { cat: 'sekolah', emoji: '✏️', id: 'Pensil', en: 'Pencil', ar: 'قَلَمُ رَصَاصٍ' },
+      { cat: 'sekolah', emoji: '🎒', id: 'Tas', en: 'Bag', ar: 'حَقِيبَةٌ' },
+      { cat: 'sekolah', emoji: '🪑', id: 'Kursi', en: 'Chair', ar: 'كُرْسِيٌّ' },
+      { cat: 'sekolah', emoji: '🪵', id: 'Meja', en: 'Table', ar: 'طَاوِلَةٌ' },
+      { cat: 'sekolah', emoji: '🏫', id: 'Sekolah', en: 'School', ar: 'مَدْرَسَةٌ' },
+      { cat: 'sekolah', emoji: '👩‍🏫', id: 'Guru', en: 'Teacher', ar: 'مُعَلِّمٌ' },
+      { cat: 'sekolah', emoji: '🧑‍🎓', id: 'Murid', en: 'Student', ar: 'تِلْمِيذٌ' },
+      { cat: 'sekolah', emoji: '⬜', id: 'Papan Tulis', en: 'Whiteboard', ar: 'سَبُّورَةٌ' },
+      { cat: 'sekolah', emoji: '🧽', id: 'Penghapus', en: 'Eraser', ar: 'مِمْحَاةٌ' },
+      { cat: 'sekolah', emoji: '📏', id: 'Penggaris', en: 'Ruler', ar: 'مِسْطَرَةٌ' },
+      { cat: 'sekolah', emoji: '✂️', id: 'Gunting', en: 'Scissors', ar: 'مِقَصٌّ' },
+      { cat: 'sekolah', emoji: '📄', id: 'Kertas', en: 'Paper', ar: 'وَرَقَةٌ' },
+      { cat: 'sekolah', emoji: '⏰', id: 'Jam', en: 'Clock', ar: 'سَاعَةٌ' },
+      { cat: 'sekolah', emoji: '🚪', id: 'Pintu', en: 'Door', ar: 'بَابٌ' },
+      { cat: 'sekolah', emoji: '🪟', id: 'Jendela', en: 'Window', ar: 'نَافِذَةٌ' },
+      { cat: 'sekolah', emoji: '🏛️', id: 'Kelas', en: 'Classroom', ar: 'فَصْلٌ' },
+      { cat: 'sekolah', emoji: '📚', id: 'Perpustakaan', en: 'Library', ar: 'مَكْتَبَةٌ' },
+      { cat: 'sekolah', emoji: '🚩', id: 'Bendera', en: 'Flag', ar: 'عَلَمٌ' },
+
+      // 2. Hewan & Serangga (24 kata)
+      { cat: 'hewan', emoji: '🐱', id: 'Kucing', en: 'Cat', ar: 'قِطٌّ' },
+      { cat: 'hewan', emoji: '🐶', id: 'Anjing', en: 'Dog', ar: 'كَلْبٌ' },
+      { cat: 'hewan', emoji: '🐦', id: 'Burung', en: 'Bird', ar: 'طَائِرٌ' },
+      { cat: 'hewan', emoji: '🐟', id: 'Ikan', en: 'Fish', ar: 'سَمَكٌ' },
+      { cat: 'hewan', emoji: '🐰', id: 'Kelinci', en: 'Rabbit', ar: 'أَرْنَبٌ' },
+      { cat: 'hewan', emoji: '🐘', id: 'Gajah', en: 'Elephant', ar: 'فِيلٌ' },
+      { cat: 'hewan', emoji: '🦁', id: 'Singa', en: 'Lion', ar: 'أَسَدٌ' },
+      { cat: 'hewan', emoji: '🐯', id: 'Harimau', en: 'Tiger', ar: 'نَمِرٌ' },
+      { cat: 'hewan', emoji: '🐒', id: 'Monyet', en: 'Monkey', ar: 'قِرْدٌ' },
+      { cat: 'hewan', emoji: '🐄', id: 'Sapi', en: 'Cow', ar: 'بَقَرَةٌ' },
+      { cat: 'hewan', emoji: '🐐', id: 'Kambing', en: 'Goat', ar: 'مَاعِزٌ' },
+      { cat: 'hewan', emoji: '🐔', id: 'Ayam', en: 'Chicken', ar: 'دَجَاجَةٌ' },
+      { cat: 'hewan', emoji: '🦆', id: 'Bebek', en: 'Duck', ar: 'بَطَّةٌ' },
+      { cat: 'hewan', emoji: '🐎', id: 'Kuda', en: 'Horse', ar: 'حِصَانٌ' },
+      { cat: 'hewan', emoji: '🐜', id: 'Semut', en: 'Ant', ar: 'نَمْلَةٌ' },
+      { cat: 'hewan', emoji: '🦋', id: 'Kupu-kupu', en: 'Butterfly', ar: 'فَرَاشَةٌ' },
+      { cat: 'hewan', emoji: '🐝', id: 'Lebah', en: 'Bee', ar: 'نَحْلَةٌ' },
+      { cat: 'hewan', emoji: '🐸', id: 'Katak', en: 'Frog', ar: 'ضِفْدَعٌ' },
+      { cat: 'hewan', emoji: '🐢', id: 'Kura-kura', en: 'Turtle', ar: 'سُلَحْفَاةٌ' },
+      { cat: 'hewan', emoji: '🐍', id: 'Ular', en: 'Snake', ar: 'ثُعْبَانٌ' },
+      { cat: 'hewan', emoji: '🐊', id: 'Buaya', en: 'Crocodile', ar: 'تِمْسَاحٌ' },
+      { cat: 'hewan', emoji: '🦒', id: 'Jerapah', en: 'Giraffe', ar: 'زَرَافَةٌ' },
+      { cat: 'hewan', emoji: '🦓', id: 'Zebra', en: 'Zebra', ar: 'حِمَارٌ وَحْشِيٌّ' },
+      { cat: 'hewan', emoji: '🐬', id: 'Lumba-lumba', en: 'Dolphin', ar: 'دُلْفِينٌ' },
+
+      // 3. Makanan & Minuman (24 kata)
+      { cat: 'makanan', emoji: '💧', id: 'Air', en: 'Water', ar: 'مَاءٌ' },
+      { cat: 'makanan', emoji: '🥛', id: 'Susu', en: 'Milk', ar: 'حَلِيبٌ' },
+      { cat: 'makanan', emoji: '🍞', id: 'Roti', en: 'Bread', ar: 'خُبْزٌ' },
+      { cat: 'makanan', emoji: '🍚', id: 'Nasi', en: 'Rice', ar: 'أُرْزٌ' },
+      { cat: 'makanan', emoji: '🍎', id: 'Apel', en: 'Apple', ar: 'تُفَّاحَةٌ' },
+      { cat: 'makanan', emoji: '🍌', id: 'Pisang', en: 'Banana', ar: 'مَوْزٌ' },
+      { cat: 'makanan', emoji: '🍊', id: 'Jeruk', en: 'Orange', ar: 'بُرْتُقَالٌ' },
+      { cat: 'makanan', emoji: '🍇', id: 'Anggur', en: 'Grape', ar: 'عِنَبٌ' },
+      { cat: 'makanan', emoji: '🍉', id: 'Semangka', en: 'Watermelon', ar: 'بِطِّيخٌ' },
+      { cat: 'makanan', emoji: '🥭', id: 'Mangga', en: 'Mango', ar: 'مَانْجُو' },
+      { cat: 'makanan', emoji: '🍓', id: 'Stroberi', en: 'Strawberry', ar: 'فَرَاوِلَةٌ' },
+      { cat: 'makanan', emoji: '🥚', id: 'Telur', en: 'Egg', ar: 'بَيْضَةٌ' },
+      { cat: 'makanan', emoji: '🍯', id: 'Madu', en: 'Honey', ar: 'عَسَلٌ' },
+      { cat: 'makanan', emoji: '🧀', id: 'Keju', en: 'Cheese', ar: 'جُبْنٌ' },
+      { cat: 'makanan', emoji: '🥩', id: 'Daging', en: 'Meat', ar: 'لَحْمٌ' },
+      { cat: 'makanan', emoji: '🥬', id: 'Sayur', en: 'Vegetable', ar: 'خُضْرَوَاتٌ' },
+      { cat: 'makanan', emoji: '🥕', id: 'Wortel', en: 'Carrot', ar: 'جَزَرٌ' },
+      { cat: 'makanan', emoji: '🍅', id: 'Tomat', en: 'Tomato', ar: 'طَمَاطِمُ' },
+      { cat: 'makanan', emoji: '🥔', id: 'Kentang', en: 'Potato', ar: 'بَطَاطِسُ' },
+      { cat: 'makanan', emoji: '🍰', id: 'Kue', en: 'Cake', ar: 'كَعْكَةٌ' },
+      { cat: 'makanan', emoji: '🍦', id: 'Es Krim', en: 'Ice Cream', ar: 'مُثَلَّجَاتٌ' },
+      { cat: 'makanan', emoji: '🍵', id: 'Teh', en: 'Tea', ar: 'شَايٌ' },
+      { cat: 'makanan', emoji: '🧃', id: 'Jus', en: 'Juice', ar: 'عَصِيرٌ' },
+      { cat: 'makanan', emoji: '🍬', id: 'Permen', en: 'Candy', ar: 'حَلْوَى' },
+
+      // 4. Tubuh & Keluarga (20 kata)
+      { cat: 'tubuh', emoji: '👁️', id: 'Mata', en: 'Eye', ar: 'عَيْنٌ' },
+      { cat: 'tubuh', emoji: '✋', id: 'Tangan', en: 'Hand', ar: 'يَدٌ' },
+      { cat: 'tubuh', emoji: '🦶', id: 'Kaki', en: 'Foot', ar: 'رِجْلٌ' },
+      { cat: 'tubuh', emoji: '🗣️', id: 'Kepala', en: 'Head', ar: 'رَأْسٌ' },
+      { cat: 'tubuh', emoji: '👃', id: 'Hidung', en: 'Nose', ar: 'أَنْفٌ' },
+      { cat: 'tubuh', emoji: '👄', id: 'Mulut', en: 'Mouth', ar: 'فَمٌ' },
+      { cat: 'tubuh', emoji: '👂', id: 'Telinga', en: 'Ear', ar: 'أُذُنٌ' },
+      { cat: 'tubuh', emoji: '💇', id: 'Rambut', en: 'Hair', ar: 'شَعْرٌ' },
+      { cat: 'tubuh', emoji: '🦷', id: 'Gigi', en: 'Tooth', ar: 'سِنٌّ' },
+      { cat: 'tubuh', emoji: '☝️', id: 'Jari', en: 'Finger', ar: 'إِصْبَعٌ' },
+      { cat: 'tubuh', emoji: '🤰', id: 'Perut', en: 'Stomach', ar: 'بَطْنٌ' },
+      { cat: 'tubuh', emoji: '👨', id: 'Ayah', en: 'Father', ar: 'أَبٌ' },
+      { cat: 'tubuh', emoji: '👩', id: 'Ibu', en: 'Mother', ar: 'أُمٌّ' },
+      { cat: 'tubuh', emoji: '👦', id: 'Saudara Laki-laki', en: 'Brother', ar: 'أَخٌ' },
+      { cat: 'tubuh', emoji: '👧', id: 'Saudara Perempuan', en: 'Sister', ar: 'أُخْتٌ' },
+      { cat: 'tubuh', emoji: '👴', id: 'Kakek', en: 'Grandfather', ar: 'جَدٌّ' },
+      { cat: 'tubuh', emoji: '👵', id: 'Nenek', en: 'Grandmother', ar: 'جَدَّةٌ' },
+      { cat: 'tubuh', emoji: '👶', id: 'Bayi', en: 'Baby', ar: 'طِفْلٌ رَضِيعٌ' },
+      { cat: 'tubuh', emoji: '🤝', id: 'Teman', en: 'Friend', ar: 'صَدِيقٌ' },
+      { cat: 'tubuh', emoji: '🩺', id: 'Dokter', en: 'Doctor', ar: 'طَبِيبٌ' },
+
+      // 5. Alam & Cuaca (20 kata)
+      { cat: 'alam', emoji: '☀️', id: 'Matahari', en: 'Sun', ar: 'شَمْسٌ' },
+      { cat: 'alam', emoji: '🌙', id: 'Bulan', en: 'Moon', ar: 'قَمَرٌ' },
+      { cat: 'alam', emoji: '⭐', id: 'Bintang', en: 'Star', ar: 'نَجْمٌ' },
+      { cat: 'alam', emoji: '🌧️', id: 'Hujan', en: 'Rain', ar: 'مَطَرٌ' },
+      { cat: 'alam', emoji: '🌳', id: 'Pohon', en: 'Tree', ar: 'شَجَرَةٌ' },
+      { cat: 'alam', emoji: '🌸', id: 'Bunga', en: 'Flower', ar: 'زَهْرَةٌ' },
+      { cat: 'alam', emoji: '🌊', id: 'Laut', en: 'Sea', ar: 'بَحْرٌ' },
+      { cat: 'alam', emoji: '⛰️', id: 'Gunung', en: 'Mountain', ar: 'جَبَلٌ' },
+      { cat: 'alam', emoji: '☁️', id: 'Awan', en: 'Cloud', ar: 'سَحَابَةٌ' },
+      { cat: 'alam', emoji: '💨', id: 'Angin', en: 'Wind', ar: 'رِيحٌ' },
+      { cat: 'alam', emoji: '🌈', id: 'Pelangi', en: 'Rainbow', ar: 'قَوْسُ قُزَحَ' },
+      { cat: 'alam', emoji: '🏞️', id: 'Sungai', en: 'River', ar: 'نَهْرٌ' },
+      { cat: 'alam', emoji: '🪨', id: 'Batu', en: 'Stone', ar: 'حَجَرٌ' },
+      { cat: 'alam', emoji: '🟫', id: 'Tanah', en: 'Soil', ar: 'تُرَابٌ' },
+      { cat: 'alam', emoji: '🌌', id: 'Langit', en: 'Sky', ar: 'سَمَاءٌ' },
+      { cat: 'alam', emoji: '🍃', id: 'Daun', en: 'Leaf', ar: 'وَرَقَةُ شَجَرٍ' },
+      { cat: 'alam', emoji: '🌱', id: 'Rumput', en: 'Grass', ar: 'عُشْبٌ' },
+      { cat: 'alam', emoji: '🔥', id: 'Api', en: 'Fire', ar: 'نَارٌ' },
+      { cat: 'alam', emoji: '🏖️', id: 'Pasir', en: 'Sand', ar: 'رَمْلٌ' },
+      { cat: 'alam', emoji: '🏝️', id: 'Pulau', en: 'Island', ar: 'جَزِيرَةٌ' },
+
+      // 6. Rumah & Benda Sekitar (22 kata)
+      { cat: 'rumah', emoji: '🏠', id: 'Rumah', en: 'House', ar: 'بَيْتٌ' },
+      { cat: 'rumah', emoji: '🛏️', id: 'Kasur', en: 'Bed', ar: 'سَرِيرٌ' },
+      { cat: 'rumah', emoji: '🛌', id: 'Bantal', en: 'Pillow', ar: 'وِسَادَةٌ' },
+      { cat: 'rumah', emoji: '🧣', id: 'Selimut', en: 'Blanket', ar: 'بَطَّانِيَّةٌ' },
+      { cat: 'rumah', emoji: '🗄️', id: 'Lemari', en: 'Cupboard', ar: 'خِزَانَةٌ' },
+      { cat: 'rumah', emoji: '💡', id: 'Lampu', en: 'Lamp', ar: 'مِصْبَاحٌ' },
+      { cat: 'rumah', emoji: '🔑', id: 'Kunci', en: 'Key', ar: 'مِفْتَاحٌ' },
+      { cat: 'rumah', emoji: '👟', id: 'Sepatu', en: 'Shoes', ar: 'حِذَاءٌ' },
+      { cat: 'rumah', emoji: '👕', id: 'Baju', en: 'Shirt', ar: 'قَمِيصٌ' },
+      { cat: 'rumah', emoji: '👖', id: 'Celana', en: 'Pants', ar: 'بِنْطَالٌ' },
+      { cat: 'rumah', emoji: '🧢', id: 'Topi', en: 'Hat', ar: 'قُبَّعَةٌ' },
+      { cat: 'rumah', emoji: '☂️', id: 'Payung', en: 'Umbrella', ar: 'مِظَلَّةٌ' },
+      { cat: 'rumah', emoji: '🪞', id: 'Cermin', en: 'Mirror', ar: 'مِرْآةٌ' },
+      { cat: 'rumah', emoji: '🧼', id: 'Sabun', en: 'Soap', ar: 'صَابُونٌ' },
+      { cat: 'rumah', emoji: '🧻', id: 'Handuk', en: 'Towel', ar: 'مِنْشَفَةٌ' },
+      { cat: 'rumah', emoji: '🥄', id: 'Sendok', en: 'Spoon', ar: 'مِلْعَقَةٌ' },
+      { cat: 'rumah', emoji: '🍴', id: 'Garpu', en: 'Fork', ar: 'شَوْكَةٌ' },
+      { cat: 'rumah', emoji: '🍽️', id: 'Piring', en: 'Plate', ar: 'صَحْنٌ' },
+      { cat: 'rumah', emoji: '🥛', id: 'Gelas', en: 'Glass', ar: 'كُوبٌ' },
+      { cat: 'rumah', emoji: '🚲', id: 'Sepeda', en: 'Bicycle', ar: 'دَرَّاجَةٌ' },
+      { cat: 'rumah', emoji: '🚗', id: 'Mobil', en: 'Car', ar: 'سَيَّارَةٌ' },
+      { cat: 'rumah', emoji: '⚽', id: 'Bola', en: 'Ball', ar: 'كُرَةٌ' },
+
+      // 7. Warna & Sifat Dasar (16 kata)
+      { cat: 'warna', emoji: '🔴', id: 'Merah', en: 'Red', ar: 'أَحْمَرُ' },
+      { cat: 'warna', emoji: '🔵', id: 'Biru', en: 'Blue', ar: 'أَزْرَقُ' },
+      { cat: 'warna', emoji: '🟢', id: 'Hijau', en: 'Green', ar: 'أَخْضَرُ' },
+      { cat: 'warna', emoji: '🟡', id: 'Kuning', en: 'Yellow', ar: 'أَصْفَرُ' },
+      { cat: 'warna', emoji: '⚫', id: 'Hitam', en: 'Black', ar: 'أَسْوَدُ' },
+      { cat: 'warna', emoji: '⚪', id: 'Putih', en: 'White', ar: 'أَبْيَضُ' },
+      { cat: 'warna', emoji: '🟠', id: 'Oranye', en: 'Orange', ar: 'بُرْتُقَالِيٌّ' },
+      { cat: 'warna', emoji: '🟣', id: 'Ungu', en: 'Purple', ar: 'بَنَفْسَجِيٌّ' },
+      { cat: 'warna', emoji: '🟤', id: 'Cokelat', en: 'Brown', ar: 'بُنِّيٌّ' },
+      { cat: 'warna', emoji: '🩷', id: 'Merah Muda', en: 'Pink', ar: 'وَرْدِيٌّ' },
+      { cat: 'warna', emoji: '🐘', id: 'Besar', en: 'Big', ar: 'كَبِيرٌ' },
+      { cat: 'warna', emoji: '🐜', id: 'Kecil', en: 'Small', ar: 'صَغِيرٌ' },
+      { cat: 'warna', emoji: '📏', id: 'Panjang', en: 'Long', ar: 'طَوِيلٌ' },
+      { cat: 'warna', emoji: '🤏', id: 'Pendek', en: 'Short', ar: 'قَصِيرٌ' },
+      { cat: 'warna', emoji: '🥵', id: 'Panas', en: 'Hot', ar: 'حَارٌّ' },
+      { cat: 'warna', emoji: '🥶', id: 'Dingin', en: 'Cold', ar: 'بَارِدٌ' },
+
+      // 8. Aktivitas Harian / Kata Kerja (20 kata)
+      { cat: 'aktivitas', emoji: '🍽️', id: 'Makan', en: 'Eat', ar: 'يَأْكُلُ' },
+      { cat: 'aktivitas', emoji: '🥤', id: 'Minum', en: 'Drink', ar: 'يَشْرَبُ' },
+      { cat: 'aktivitas', emoji: '😴', id: 'Tidur', en: 'Sleep', ar: 'يَنَامُ' },
+      { cat: 'aktivitas', emoji: '📚', id: 'Membaca', en: 'Read', ar: 'يَقْرَأُ' },
+      { cat: 'aktivitas', emoji: '✍️', id: 'Menulis', en: 'Write', ar: 'يَكْتُبُ' },
+      { cat: 'aktivitas', emoji: '🏃', id: 'Berlari', en: 'Run', ar: 'يَجْرِي' },
+      { cat: 'aktivitas', emoji: '🚶', id: 'Berjalan', en: 'Walk', ar: 'يَمْشِي' },
+      { cat: 'aktivitas', emoji: '🪑', id: 'Duduk', en: 'Sit', ar: 'يَجْلِسُ' },
+      { cat: 'aktivitas', emoji: '🧍', id: 'Berdiri', en: 'Stand', ar: 'يَقِفُ' },
+      { cat: 'aktivitas', emoji: '🎓', id: 'Belajar', en: 'Study', ar: 'يَدْرُسُ' },
+      { cat: 'aktivitas', emoji: '⚽', id: 'Bermain', en: 'Play', ar: 'يَلْعَبُ' },
+      { cat: 'aktivitas', emoji: '🚿', id: 'Mandi', en: 'Take a Bath', ar: 'يَسْتَحِمُّ' },
+      { cat: 'aktivitas', emoji: '🧼', id: 'Mencuci', en: 'Wash', ar: 'يَغْسِلُ' },
+      { cat: 'aktivitas', emoji: '📂', id: 'Membuka', en: 'Open', ar: 'يَفْتَحُ' },
+      { cat: 'aktivitas', emoji: '📁', id: 'Menutup', en: 'Close', ar: 'يُغْلِقُ' },
+      { cat: 'aktivitas', emoji: '👀', id: 'Melihat', en: 'See', ar: 'يَنْظُرُ' },
+      { cat: 'aktivitas', emoji: '👂', id: 'Mendengar', en: 'Hear', ar: 'يَسْمَعُ' },
+      { cat: 'aktivitas', emoji: '🗣️', id: 'Berbicara', en: 'Speak', ar: 'يَتَكَلَّمُ' },
+      { cat: 'aktivitas', emoji: '😂', id: 'Tertawa', en: 'Laugh', ar: 'يَضْحَكُ' },
+      { cat: 'aktivitas', emoji: '😢', id: 'Menangis', en: 'Cry', ar: 'يَبْكِي' }
+    ];
+
+    // ================= 2. WEB AUDIO SYNTHESIZER =================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (err) {
+        // Abaikan jika browser membatasi audio sebelum interaksi
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (err) {}
+    }
+
+    function sfxCorrect() {
+      playTone(523.25, 'triangle', 0.12, 0);
+      playTone(659.25, 'triangle', 0.16, 0.08);
+      playTone(320, 'sine', 0.14, 0.02); // efek hentakan tarikan tali
+    }
+
+    function sfxWrong() {
+      playTone(180, 'sawtooth', 0.18, 0);
+      playTone(140, 'sawtooth', 0.22, 0.12);
+    }
+
+    function sfxWin() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        playTone(f, 'triangle', 0.25, i * 0.11);
+      });
+    }
+
+    // ================= 3. STATE & KONFIGURASI GAME =================
+    const config = {
+      mode: 'easy',     // 'easy' | 'hard'
+      lang: 'mixed',    // 'mixed' | 'en' | 'ar'
+      cat: 'all',       // 'all' | kategori spesifik
+      winScore: 7       // selisih tarikan untuk menang
+    };
+
+    const state = {
+      ropeOffset: 0,    // negatif = Tim Biru unggul, positif = Tim Merah unggul
+      leftPulls: 0,
+      rightPulls: 0,
+      frozen: { left: false, right: false },
+      freezeIntervals: { left: null, right: null },
+      pullAnimTimeout: null,
+      roundLocked: false,
+      currentItem: null,
+      currentLang: 'en',
+      deck: [],
+      recentItemIds: [], // Menyimpan hingga 25 kata terakhir agar tidak muncul berulang
+      gameActive: false
+    };
+
+    // ================= 4. EVENT HANDLER PENGATURAN =================
+    function bindPillGroup(groupId, configKey, isNumber = false) {
+      const group = document.getElementById(groupId);
+      group.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pill-btn');
+        if (!btn) return;
+        group.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        config[configKey] = isNumber ? Number(btn.dataset.val) : btn.dataset.val;
+      });
+    }
+
+    bindPillGroup('modeGroup', 'mode');
+    bindPillGroup('langGroup', 'lang');
+    bindPillGroup('catGroup', 'cat');
+    bindPillGroup('winGroup', 'winScore', true);
+
+    document.getElementById('startGameBtn').addEventListener('click', () => {
+      initAudio();
+      startGame();
+    });
+
+    document.getElementById('playAgainBtn').addEventListener('click', () => {
+      document.getElementById('winnerOverlay').classList.add('hidden');
+      startGame();
+    });
+
+    document.getElementById('backSetupBtn').addEventListener('click', () => {
+      document.getElementById('winnerOverlay').classList.add('hidden');
+      document.getElementById('setupOverlay').classList.remove('hidden');
+    });
+
+    document.getElementById('openSetupBtn').addEventListener('click', () => {
+      state.gameActive = false;
+      clearFreezes();
+      document.getElementById('setupOverlay').classList.remove('hidden');
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // ================= 5. LOGIKA INTI PERTANDINGAN =================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getFilteredPool() {
+      if (config.cat === 'all') return VOCABULARY;
+      return VOCABULARY.filter(item => item.cat === config.cat);
+    }
+
+    // Membangun dek kartu unik (menghasilkan 332 kombinasi soal pada mode campuran!)
+    function buildSmartDeck() {
+      const pool = getFilteredPool();
+      const cards = [];
+
+      pool.forEach(item => {
+        if (config.lang === 'mixed') {
+          cards.push({ item, lang: 'en' });
+          cards.push({ item, lang: 'ar' });
+        } else {
+          cards.push({ item, lang: config.lang });
+        }
+      });
+
+      return shuffle(cards);
+    }
+
+    // Menarik kartu berikutnya sambil memastikan kata tidak ada di recentItemIds
+    function drawNextCard() {
+      if (state.deck.length === 0) {
+        state.deck = buildSmartDeck();
+      }
+
+      const poolSize = getFilteredPool().length;
+      const maxHistory = Math.min(25, Math.max(1, poolSize - 2));
+
+      // Cari dari atas tumpukan (belakang array) kartu yang belum muncul baru-baru ini
+      let chosenIndex = -1;
+      for (let i = state.deck.length - 1; i >= 0; i--) {
+        if (!state.recentItemIds.includes(state.deck[i].item.id)) {
+          chosenIndex = i;
+          break;
+        }
+      }
+
+      // Jika seluruh sisa dek kebetulan ada di riwayat, kocok ulang dek penuh dan pilih kartu non-duplikat
+      if (chosenIndex === -1) {
+        state.deck = buildSmartDeck();
+        for (let i = state.deck.length - 1; i >= 0; i--) {
+          if (!state.recentItemIds.includes(state.deck[i].item.id)) {
+            chosenIndex = i;
+            break;
+          }
+        }
+        if (chosenIndex === -1) {
+          chosenIndex = state.deck.length - 1;
+        }
+      }
+
+      const [selectedCard] = state.deck.splice(chosenIndex, 1);
+
+      // Catat ID kata ke riwayat anti-berulang (maksimal 25 kata terakhir)
+      state.recentItemIds.push(selectedCard.item.id);
+      if (state.recentItemIds.length > maxHistory) {
+        state.recentItemIds.shift();
+      }
+
+      return selectedCard;
+    }
+
+    function clearFreezes() {
+      const stage = document.getElementById('tugStage');
+      ['left', 'right'].forEach(side => {
+        state.frozen[side] = false;
+        if (state.freezeIntervals[side]) {
+          clearInterval(state.freezeIntervals[side]);
+          state.freezeIntervals[side] = null;
+        }
+        document.getElementById(`${side}Freeze`).classList.remove('active');
+        stage.classList.remove(`frozen-${side}`);
+      });
+    }
+
+    function resetStageClasses() {
+      const stage = document.getElementById('tugStage');
+      stage.classList.remove('pulling-left', 'pulling-right', 'win-left', 'win-right');
+    }
+
+    function startGame() {
+      document.getElementById('setupOverlay').classList.add('hidden');
+      document.getElementById('winnerOverlay').classList.add('hidden');
+
+      state.ropeOffset = 0;
+      state.leftPulls = 0;
+      state.rightPulls = 0;
+      state.recentItemIds = [];
+      state.deck = buildSmartDeck();
+      state.gameActive = true;
+      state.roundLocked = false;
+
+      clearFreezes();
+      resetStageClasses();
+      updateScoreAndRope();
+      nextQuestion();
+    }
+
+    function updateScoreAndRope() {
+      document.getElementById('leftScoreBadge').textContent = state.leftPulls;
+      document.getElementById('rightScoreBadge').textContent = state.rightPulls;
+
+      // Geser formasi karakter + tali hingga +/- 230px pada viewBox 1000px
+      const ratio = state.ropeOffset / config.winScore;
+      const shiftPx = Math.max(-235, Math.min(235, ratio * 235));
+      document.getElementById('tugFormation').style.transform = `translateX(${shiftPx}px)`;
+    }
+
+    function triggerPullAnimation(side) {
+      const stage = document.getElementById('tugStage');
+      stage.classList.remove('pulling-left', 'pulling-right');
+      void stage.offsetWidth; // trigger reflow agar animasi debu bisa berulang
+      stage.classList.add(side === 'left' ? 'pulling-left' : 'pulling-right');
+
+      if (state.pullAnimTimeout) clearTimeout(state.pullAnimTimeout);
+      state.pullAnimTimeout = setTimeout(() => {
+        stage.classList.remove('pulling-left', 'pulling-right');
+      }, 420);
+    }
+
+    function nextQuestion() {
+      if (!state.gameActive) return;
+      state.roundLocked = false;
+
+      const card = drawNextCard();
+      const item = card.item;
+      state.currentItem = item;
+      state.currentLang = card.lang;
+
+      // Animasi & update kartu soal
+      const promptCard = document.getElementById('promptCard');
+      promptCard.classList.remove('pop');
+      void promptCard.offsetWidth;
+      promptCard.classList.add('pop');
+
+      document.getElementById('promptEmoji').textContent = item.emoji;
+      const langTag = document.getElementById('promptLangTag');
+      langTag.textContent = state.currentLang === 'en' ? '🇬🇧 BAHASA INGGRIS' : '🇸🇦 BAHASA ARAB';
+      langTag.style.background = state.currentLang === 'en' ? '#1d4ed8' : '#047857';
+
+      const promptWordEl = document.getElementById('promptWord');
+      if (config.mode === 'easy') {
+        promptWordEl.style.display = 'block';
+        promptWordEl.textContent = item.id;
+      } else {
+        promptWordEl.style.display = 'none';
+      }
+
+      // Siapkan 3 pengecoh unik yang teks jawabannya tidak sama dengan jawaban benar
+      const targetProp = state.currentLang;
+      const correctText = item[targetProp];
+      const usedTexts = new Set([correctText]);
+      const distractors = [];
+
+      const sameCat = shuffle(VOCABULARY.filter(v => v.cat === item.cat && v.id !== item.id));
+      const otherCat = shuffle(VOCABULARY.filter(v => v.cat !== item.cat));
+
+      for (const candidate of [...sameCat, ...otherCat]) {
+        const candidateText = candidate[targetProp];
+        if (!usedTexts.has(candidateText)) {
+          usedTexts.add(candidateText);
+          distractors.push(candidate);
+          if (distractors.length === 3) break;
+        }
+      }
+
+      const choices = [item, ...distractors];
+
+      // Acak posisi tombol secara independen untuk tim kiri & kanan
+      renderTeamButtons('left', shuffle(choices));
+      renderTeamButtons('right', shuffle(choices));
+    }
+
+    function renderTeamButtons(side, choices) {
+      const container = document.getElementById(`${side}Options`);
+      container.innerHTML = '';
+
+      choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+
+        if (state.currentLang === 'ar') {
+          btn.classList.add('arabic-text');
+          btn.setAttribute('dir', 'rtl');
+          btn.setAttribute('lang', 'ar');
+          btn.textContent = choice.ar;
+        } else {
+          btn.textContent = choice.en;
+        }
+
+        // Event pointerdown mendukung multi-touch layar sentuh IFP maupun klik mouse
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          handleAnswer(side, choice, btn);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(side, chosenItem, btnEl) {
+      if (!state.gameActive || state.roundLocked || state.frozen[side]) return;
+
+      const isCorrect = chosenItem.id === state.currentItem.id;
+
+      if (isCorrect) {
+        state.roundLocked = true;
+        btnEl.classList.add('flash-correct');
+        sfxCorrect();
+        triggerPullAnimation(side);
+
+        if (side === 'left') {
+          state.ropeOffset -= 1;
+          state.leftPulls += 1;
+        } else {
+          state.ropeOffset += 1;
+          state.rightPulls += 1;
+        }
+
+        updateScoreAndRope();
+
+        if (Math.abs(state.ropeOffset) >= config.winScore) {
+          setTimeout(() => declareWinner(side), 450);
+        } else {
+          setTimeout(() => nextQuestion(), 340);
+        }
+      } else {
+        // Jawaban salah membekukan HANYA tim yang salah selama 2 detik
+        btnEl.classList.add('flash-wrong');
+        sfxWrong();
+        freezeTeam(side);
+      }
+    }
+
+    function freezeTeam(side) {
+      state.frozen[side] = true;
+      const overlay = document.getElementById(`${side}Freeze`);
+      const timerText = document.getElementById(`${side}FreezeTime`);
+      const stage = document.getElementById('tugStage');
+      overlay.classList.add('active');
+      stage.classList.add(`frozen-${side}`);
+
+      let remaining = 2.0;
+      timerText.textContent = `${remaining.toFixed(1)} detik`;
+
+      if (state.freezeIntervals[side]) {
+        clearInterval(state.freezeIntervals[side]);
+      }
+
+      state.freezeIntervals[side] = setInterval(() => {
+        remaining -= 0.1;
+        if (remaining <= 0) {
+          clearInterval(state.freezeIntervals[side]);
+          state.freezeIntervals[side] = null;
+          state.frozen[side] = false;
+          overlay.classList.remove('active');
+          stage.classList.remove(`frozen-${side}`);
+        } else {
+          timerText.textContent = `${remaining.toFixed(1)} detik`;
+        }
+      }, 100);
+    }
+
+    function declareWinner(side) {
+      state.gameActive = false;
+      clearFreezes();
+      sfxWin();
+
+      const stage = document.getElementById('tugStage');
+      stage.classList.remove('pulling-left', 'pulling-right');
+      stage.classList.add(side === 'left' ? 'win-left' : 'win-right');
+
+      const title = document.getElementById('winnerTitle');
+      const desc = document.getElementById('winnerDesc');
+
+      if (side === 'left') {
+        title.textContent = '🔵 TIM BIRU MENANG! 🎉';
+        title.className = 'winner-banner left-win';
+      } else {
+        title.textContent = '🔴 TIM MERAH MENANG! 🎉';
+        title.className = 'winner-banner right-win';
+      }
+
+      desc.textContent = `Skor Tarikan — Tim Biru: ${state.leftPulls} | Tim Merah: ${state.rightPulls}`;
+      setTimeout(() => {
+        document.getElementById('winnerOverlay').classList.remove('hidden');
+      }, 500);
+    }
+  </script>
+</body>
+</html>
