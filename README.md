@@ -27,3 +27,4 @@ Dashboard interaktif berbasis web multi-touch untuk layar **IFP (Interactive Fla
 3. Buka tab **Settings** → **Pages** di repository GitHub Anda.
 4. Pada bagian **Build and deployment** → **Branch**, pilih `main` dan folder `/ (root)`, lalu klik **Save**.
 5. Tunggu ±1 menit, website dashboard game siap diakses secara online maupun di layar IFP!
+6. Selamat Menikmati
